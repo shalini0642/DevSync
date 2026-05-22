@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSync - Unified Coding Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i data-lucide="activity" class="logo-icon animate-pulse"></i>
+                </div>
+                <h2>DevSync</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-view="submissions">
+                    <i data-lucide="history"></i>
+                    <span>Submissions</span>
+                </button>
+                <button class="nav-item" data-view="stalk">
+                    <i data-lucide="users"></i>
+                    <span>Stalk Mode</span>
+                </button>
+                <button class="nav-item" data-view="recommendations">
+                    <i data-lucide="zap"></i>
+                    <span>Recommendations</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="open-settings-btn" class="settings-btn">
+                    <i data-lucide="settings"></i>
+                    <span>Configure Handles</span>
+                </button>
+                <div class="dev-tag">B.Tech Project 2026</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 id="view-title">Dashboard</h1>
+                    <p id="view-subtitle" class="text-muted">Welcome back, track your progress</p>
+                </div>
+                <div class="header-right">
+                    <div class="user-pill">
+                        <div class="status-indicator online"></div>
+                        <span id="active-user-name">User Profile</span>
+                    </div>
+                    <button id="refresh-data-btn" class="icon-action-btn" title="Refresh Coding Data">
+                        <i data-lucide="rotate-cw" id="refresh-icon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="content-view">
+                <!-- Stats Summary Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon-wrapper cf-color">
+                            <i data-lucide="code-2"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Solved</span>
+                            <span class="stat-value" id="total-solved-val">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon-wrapper lc-color">
+                            <i data-lucide="award"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Codeforces Rating</span>
+                            <span class="stat-value" id="cf-rating-val">N/A</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon-wrapper gh-color">
+                            <i data-lucide="flame"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">GitHub Events</span>
+                            <span class="stat-value" id="git-commits-val">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel">
+                        <div class="stat-icon-wrapper active-color">
+                            <i data-lucide="calendar"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Active Days (Last 30D)</span>
+                            <span class="stat-value" id="active-days-val">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unified Heatmap Grid -->
+                <div class="heatmap-section glass-panel">
+                    <div class="section-header">
+                        <div class="title-wrap">
+                            <h3><i data-lucide="calendar-range" class="section-icon"></i>Unified Activity Heatmap</h3>
+                            <p class="text-muted">Combined submission and commit history over the past year</p>
+                        </div>
+                        <div class="heatmap-legend">
+                            <span>Less</span>
+                            <div class="legend-box level-0"></div>
+                            <div class="legend-box level-1"></div>
+                            <div class="legend-box level-2"></div>
+                            <div class="legend-box level-3"></div>
+                            <div class="legend-box level-4"></div>
+                            <span>More</span>
+                        </div>
+                    </div>
+                    <div class="heatmap-container-outer">
+                        <div class="month-labels-row" id="month-labels">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="heatmap-body">
+                            <div class="day-labels">
+                                <span>Mon</span>
+                                <span>Wed</span>
+                                <span>Fri</span>
+                            </div>
+                            <div class="heatmap-grid" id="heatmap-grid">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Container -->
+                <div class="charts-row">
+                    <div class="chart-card glass-panel">
+                        <h3><i data-lucide="pie-chart" class="section-icon"></i>Difficulty Distribution</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="difficultyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass-panel">
+                        <h3><i data-lucide="bar-chart-3" class="section-icon"></i>Platform Breakdown</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="platformChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Submissions Preview -->
+                <div class="recent-list-section glass-panel">
+                    <div class="section-header">
+                        <h3><i data-lucide="clock" class="section-icon"></i>Recent Activity</h3>
+                        <button class="text-link-btn" onclick="switchView('submissions')">View all submissions</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Problem Name</th>
+                                    <th>Platform</th>
+                                    <th>Language</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-activities-list">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Submissions List View -->
+            <section id="submissions-view" class="content-view hidden">
+                <div class="filter-bar glass-panel">
+                    <div class="filter-group">
+                        <label for="filter-platform">Platform</label>
+                        <select id="filter-platform">
+                            <option value="all">All Platforms</option>
+                            <option value="leetcode">LeetCode</option>
+                            <option value="codeforces">Codeforces</option>
+                            <option value="github">GitHub</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-search">Search Problem</label>
+                        <div class="search-input-wrapper">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="filter-search" placeholder="Type problem name or tag...">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-status">Status</label>
+                        <select id="filter-status">
+                            <option value="all">All Submissions</option>
+                            <option value="accepted">Accepted / Success</option>
+                            <option value="failed">Failed / Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="submissions-table-wrap glass-panel">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Problem / Event Name</th>
+                                    <th>Platform</th>
+                                    <th>Category/Difficulty</th>
+                                    <th>Language</th>
+                                    <th>Submission Time</th>
+                                    <th>Verdict</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissions-full-list">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-footer">
+                        <span id="pagination-info" class="text-muted">Showing 1-10 of 0 entries</span>
+                        <div class="pagination-buttons">
+                            <button id="prev-page-btn" class="btn btn-secondary" disabled><i data-lucide="chevron-left"></i></button>
+                            <button id="next-page-btn" class="btn btn-secondary" disabled><i data-lucide="chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stalk / Compare View -->
+            <section id="stalk-view" class="content-view hidden">
+                <div class="stalk-input-panel glass-panel">
+                    <h3>Compare Competitive Profiles</h3>
+                    <p class="text-muted">Enter handles below to compare solving metrics side-by-side.</p>
+                    <div class="compare-form-row">
+                        <div class="input-col">
+                            <label>User A (You)</label>
+                            <input type="text" id="stalk-user-a-cf" placeholder="Codeforces Handle" disabled>
+                        </div>
+                        <div class="vs-divider">VS</div>
+                        <div class="input-col">
+                            <label>User B (Target)</label>
+                            <input type="text" id="stalk-user-b-cf" placeholder="Target Codeforces Handle">
+                        </div>
+                        <button id="run-compare-btn" class="btn btn-primary">Compare Profiles</button>
+                    </div>
+                </div>
+
+                <!-- Stalk Results -->
+                <div id="stalk-results" class="stalk-results-grid hidden">
+                    <div class="stalk-metrics-card glass-panel">
+                        <h3>Ratings Comparison</h3>
+                        <div class="comparison-row">
+                            <div class="compare-score user-a">
+                                <span class="score-label" id="user-a-cf-name">User A</span>
+                                <span class="score-num" id="user-a-cf-rating">0</span>
+                                <span class="score-rank" id="user-a-cf-rank">-</span>
+                            </div>
+                            <div class="compare-meter-container">
+                                <div class="meter-bar">
+                                    <div class="meter-progress" id="rating-comparison-meter" style="width: 50%;"></div>
+                                </div>
+                            </div>
+                            <div class="compare-score user-b">
+                                <span class="score-label" id="user-b-cf-name">User B</span>
+                                <span class="score-num" id="user-b-cf-rating">0</span>
+                                <span class="score-rank" id="user-b-cf-rank">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stalk-metrics-card glass-panel">
+                        <h3>Total Problems Solved</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="solvedComparisonChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="stalk-recent-card glass-panel">
+                        <h3>User B's Recent Activity</h3>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Problem</th>
+                                        <th>Difficulty</th>
+                                        <th>Verdict</th>
+                                        <th>Language</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stalk-user-b-activity">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recommendations View -->
+            <section id="recommendations-view" class="content-view hidden">
+                <div class="recs-intro glass-panel">
+                    <div class="title-wrap">
+                        <h3>Smart Recommendation Engine</h3>
+                        <p class="text-muted">Personalized problem recommendations calculated dynamically using your active Codeforces rating & LeetCode performance.</p>
+                    </div>
+                    <div class="rec-filters">
+                        <select id="rec-difficulty-level">
+                            <option value="matched">Based on my Rating</option>
+                            <option value="easy">Easy / Warmup</option>
+                            <option value="medium">Challenging</option>
+                            <option value="hard">Expert level</option>
+                        </select>
+                        <button id="refresh-recs-btn" class="btn btn-secondary"><i data-lucide="sparkles"></i> Get New Recommendations</button>
+                    </div>
+                </div>
+
+                <div class="recs-grid" id="recommendations-container">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Configure Handles Modal -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content glass-panel animate-scale">
+            <div class="modal-header">
+                <h2>Configure Profile Handles</h2>
+                <button id="close-modal-btn" class="close-btn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">Enter your handles for the platforms you want to track. Leave blank if you do not use a platform.</p>
+                <form id="handles-form">
+                    <div class="form-group">
+                        <label for="input-leetcode-handle"><i data-lucide="code-2" class="form-icon text-orange"></i> LeetCode Username</label>
+                        <input type="text" id="input-leetcode-handle" placeholder="e.g. romitsagu">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-codeforces-handle"><i data-lucide="award" class="form-icon text-red"></i> Codeforces Handle</label>
+                        <input type="text" id="input-codeforces-handle" placeholder="e.g. tourist">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-github-handle"><i data-lucide="github" class="form-icon text-blue"></i> GitHub Username</label>
+                        <input type="text" id="input-github-handle" placeholder="e.g. torvalds">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Save and Sync Dashboard</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
